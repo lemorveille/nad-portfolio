@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | Nadilla</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#201f1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23862634'/%3E%3Cpath d='M20 46V18l24 28V18' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+
+<style>
+/* =========================================================
+   1. DASAR: warna, ukuran, huruf
+   ========================================================= */
+:root{
+  --latar:#201f1d;
+  --marun:#862634;
+  --marun-tua:#6e1d2a;
+  --mawar:#dd4959;
+  --stat:#9d3141;
+  --teks:#fff;
+  --teks-redup:rgba(255,255,255,.76);
+  --garis:rgba(255,255,255,.3);
+  --tepi:clamp(20px,5.2vw,80px);
+  --lebar:1186px;
+  --sel:clamp(36px,3.8vw,54px);          /* ukuran kotak grid */
+  --tebal:1px;                          /* tebal garis grid */
+  --gerak:cubic-bezier(.2,.7,.2,1);
+  --huruf:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{
+  background:var(--latar);
+  scroll-behavior:smooth;
+  scrollbar-color:var(--marun) var(--latar);
+  -webkit-text-size-adjust:100%;
+}
+html:has(dialog[open]){overflow:hidden}
+body{
+  margin:0;overflow-x:clip;
+  background:var(--latar);color:var(--teks);
+  font:400 1rem/1.55 var(--huruf);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,figure{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+::selection{background:var(--mawar);color:#fff}
+:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:8px}
+.ikon{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ikon.isi-penuh{fill:currentColor;stroke:none}
+.wadah{width:min(var(--lebar),100% - 2*var(--tepi));margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* =========================================================
+   2. LATAR: grid memudar + cahaya merah muda
+   ========================================================= */
+.halaman{position:relative;isolation:isolate}
+.latar{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.latar::before{
+  content:"";position:absolute;inset:0;
+  --k1:rgba(172,62,82,.47);--k2:rgba(162,58,77,.37);--k3:rgba(150,53,71,.21);--k4:rgba(140,49,66,.08);
+  background:
+    radial-gradient(ellipse 48vw 560px at 0 0,rgba(176,62,82,.5) 0,rgba(160,56,74,.34) 28%,rgba(146,50,68,.15) 58%,rgba(136,48,64,.05) 80%,transparent 100%) no-repeat,
+    radial-gradient(ellipse 64vw 690px at 104% 710px,var(--k1) 0,var(--k2) 28%,var(--k3) 56%,var(--k4) 80%,transparent 100%) 0 0/100% 2900px repeat-y,
+    radial-gradient(ellipse 54vw 760px at -4% 2010px,var(--k1) 0,var(--k2) 28%,var(--k3) 56%,var(--k4) 80%,transparent 100%) 0 0/100% 2900px repeat-y;
+}
+.latar::after{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(to right,rgba(255,255,255,.13) var(--tebal),transparent calc(var(--tebal) + 1px)),
+    linear-gradient(to bottom,rgba(255,255,255,.13) var(--tebal),transparent calc(var(--tebal) + 1px));
+  background-size:var(--sel) var(--sel);
+  -webkit-mask:linear-gradient(to top,#000 0,#000 130px,transparent 460px),linear-gradient(to bottom,#000 0,#000 34%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.08) 74%,#000 100%) 0 0/100% 1240px repeat-y;
+          mask:linear-gradient(to top,#000 0,#000 130px,transparent 460px),linear-gradient(to bottom,#000 0,#000 34%,rgba(0,0,0,.08) 62%,rgba(0,0,0,.08) 74%,#000 100%) 0 0/100% 1240px repeat-y;
+}
+
+/* =========================================================
+   3. ANIMASI: tirai blur saat dibuka + muncul saat digulir
+   ========================================================= */
+.tirai{
+  position:fixed;inset:0;z-index:200;pointer-events:none;
+  background:rgba(32,31,29,.72);
+  -webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);
+  animation:tirai 1.5s .1s var(--gerak) both;
+}
+html:not(.js) .tirai{display:none}
+@keyframes tirai{to{opacity:0;visibility:hidden}}
+
+/* .rv = tersembunyi, .rv.in = tampil. Kelas .in dipasang dan dilepas oleh JavaScript */
+.js .rv{
+  opacity:0;transform:translate3d(-84px,0,0);filter:blur(12px);
+  transition:opacity .4s ease,transform .4s ease,filter .4s ease;
+}
+.js .rv.pudar{transform:translate3d(0,30px,0) scale(.97)}
+.js .rv.in{
+  opacity:1;transform:none;filter:none;
+  transition:opacity .9s var(--gerak) var(--d,0s),transform 1.05s var(--gerak) var(--d,0s),filter .9s var(--gerak) var(--d,0s);
+}
+
+/* =========================================================
+   4. HEADER
+   ========================================================= */
+.kepala{position:sticky;top:0;z-index:50}
+.kepala::before{
+  content:"";position:absolute;inset:0 0 -34px;opacity:0;transition:opacity .35s ease;pointer-events:none;
+  background:rgba(32,31,29,.9);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  -webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);
+}
+.kepala.tergulir::before{opacity:1}
+.kepala-isi{position:relative;display:grid;grid-template-columns:minmax(0,370px) 1fr auto;align-items:center;gap:clamp(20px,4vw,64px);padding-block:26px 18px}
+.cari{position:relative}
+.cari-kotak{
+  display:flex;align-items:center;gap:12px;height:54px;padding-inline:26px 20px;
+  background:var(--marun);border:1.5px solid rgba(255,255,255,.9);border-radius:99px;
+  transition:background .2s ease,box-shadow .2s ease;
+}
+.cari-kotak:focus-within{background:var(--marun-tua);box-shadow:0 0 0 4px rgba(221,73,89,.35)}
+.cari-kotak .ikon{stroke-width:2.8}
+.cari input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:1.06rem;line-height:1.4}
+.cari input::placeholder{color:#fff;opacity:.92}
+.cari input::-webkit-search-cancel-button{display:none}
+.cari-hasil{
+  position:absolute;top:calc(100% + 10px);left:0;width:max(100%,320px);max-width:calc(100vw - 2*var(--tepi));
+  max-height:min(420px,60vh);overflow:auto;padding:10px;
+  background:var(--marun);border-radius:22px;box-shadow:0 30px 70px -18px rgba(0,0,0,.75);
+}
+.cari-hasil li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:8px 10px;border-radius:14px;cursor:pointer}
+.cari-hasil li[aria-selected=true]{background:rgba(0,0,0,.24)}
+.cari-hasil .mini{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;overflow:hidden}
+.cari-hasil .mini img{width:100%;height:100%;object-fit:cover}
+.cari-hasil b{display:block;font-weight:500;line-height:1.3}
+.cari-hasil small{color:var(--teks-redup);font-size:.84rem}
+.cari-hasil .kosong{display:block;cursor:default;padding:12px;color:var(--teks-redup)}
+.nav{display:flex;justify-content:center;gap:clamp(24px,5vw,76px);font-size:1.12rem}
+.nav a{position:relative;padding:8px 2px}
+.nav a::after{content:"";position:absolute;left:2px;right:2px;bottom:3px;height:2px;border-radius:2px;background:var(--mawar);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--gerak)}
+.nav a:hover::after,.nav a[aria-current]::after{transform:scaleX(1)}
+.tombol-menu{width:48px;height:48px;display:grid;place-items:center;margin-right:-9px;border-radius:14px;transition:background .2s ease}
+.tombol-menu:hover{background:rgba(255,255,255,.1)}
+.tombol-menu .ikon{width:30px;height:30px}
+
+/* =========================================================
+   5. PANEL "Lainnya" dan "Tambah"
+   ========================================================= */
+.panel{
+  position:absolute;width:min(440px,calc(100vw - 32px));padding:26px 30px 32px 46px;
+  background:var(--marun);border-radius:26px;box-shadow:0 34px 80px -20px rgba(0,0,0,.75);
+  opacity:0;visibility:hidden;filter:blur(10px);transform:scale(.94);
+  transition:opacity .22s ease,transform .3s var(--gerak),filter .22s ease,visibility 0s .3s;
+}
+.panel.terbuka{opacity:1;visibility:visible;filter:none;transform:none;transition-delay:0s}
+.panel-atas{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.panel-atas h2{font-size:2.1rem;font-weight:400;line-height:1.2}
+.bulat{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;transition:background .2s ease}
+.bulat:hover{background:rgba(0,0,0,.22)}
+.panel-menu{padding-left:20px;font-size:1.12rem}
+.panel-menu button,.panel-menu a{display:inline-flex;align-items:center;gap:12px;min-height:38px;text-align:left}
+.panel-menu .teks{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;text-decoration-thickness:1.5px;transition:text-decoration-color .2s ease;overflow-wrap:anywhere}
+.panel-menu button:hover .teks,.panel-menu a:hover .teks,.panel-menu .lagu .teks{text-decoration-color:currentColor}
+.panel-lainnya{top:14px;right:-14px;transform-origin:92% 12%}
+.lagu .ikon{width:18px;height:18px}
+.lagu-atur{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.88rem;color:var(--teks-redup);margin-bottom:16px}
+.panel-menu .lagu-atur button{min-height:30px}
+.daftar-kategori{max-height:min(320px,42vh);overflow:auto;margin-right:-8px;padding-right:8px;scrollbar-color:rgba(255,255,255,.4) transparent;scrollbar-width:thin}
+.daftar-kategori a{width:100%}
+.menu-hp{display:none}
+.panel-tambah{bottom:calc(100% + 20px);right:0;transform-origin:92% 100%}
+.panel-menu hr{border:0;border-top:1px solid rgba(255,255,255,.22);margin:12px 0}
+
+/* Akun Google di dalam panel "Lainnya" */
+.panel-lainnya{max-height:calc(100dvh - 28px);overflow-y:auto;scrollbar-color:rgba(255,255,255,.4) transparent;scrollbar-width:thin}
+.akun{margin:16px 0 0 20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.22)}
+.akun-masuk{display:inline-flex;align-items:center;gap:12px;min-height:46px;padding:8px 22px 8px 16px;border-radius:99px;background:#fff;color:#3a1a1f;font-weight:500;transition:background .2s ease}
+.akun-masuk:hover{background:#ffe3e6}
+.akun-masuk svg{width:20px;height:20px;flex:none}
+.akun button:disabled{opacity:.65;cursor:progress}
+.akun-profil{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center}
+.akun-foto{width:46px;height:46px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#fff;color:var(--marun);font-size:1.2rem;font-weight:600}
+.akun-foto img{width:100%;height:100%;object-fit:cover}
+.akun-profil b,.akun-profil small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.akun-profil b{font-weight:500;line-height:1.35}
+.akun-profil small{font-size:.84rem;color:rgba(255,255,255,.8)}
+.akun-keluar{min-height:38px;padding:4px 16px;border:1px solid rgba(255,255,255,.4);border-radius:99px;font-size:.9rem;transition:background .2s ease}
+.akun-keluar:hover{background:rgba(0,0,0,.22)}
+
+/* =========================================================
+   6. BERANDA
+   ========================================================= */
+.beranda{scroll-margin-top:200px;padding-block:clamp(36px,5.4vw,78px) clamp(76px,9vw,128px)}
+.beranda-isi{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.nama{font-size:clamp(3.6rem,6.7vw,6rem);font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--mawar)}
+.peran{margin-top:12px;font-size:clamp(1.2rem,1.95vw,1.7rem);font-style:italic}
+.pengantar{margin-top:clamp(28px,3.4vw,46px);max-width:33em;font-size:clamp(1.05rem,1.5vw,1.32rem);line-height:1.6;text-wrap:pretty}
+.statistik{display:flex;gap:clamp(18px,3.4vw,50px);margin-top:clamp(34px,4vw,54px)}
+.statistik li{width:118px;text-align:center;font-size:.95rem;line-height:1.35}
+.statistik strong{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 10px;border-radius:50%;background:var(--stat);font-size:1.5rem;font-weight:400;font-variant-numeric:tabular-nums}
+.potret{position:relative;width:min(100%,430px);margin-inline:auto 0}
+.potret-judul{display:flex;justify-content:space-between;align-items:flex-start}
+.potret-judul p:first-child{font-size:clamp(2rem,3vw,2.7rem);line-height:1.15}
+.potret-nama{font-size:1.1rem;line-height:1.4;max-width:8.5em}
+.titik{position:relative;width:18px;height:18px;margin-top:14px;border-radius:50%;background:#fff}
+.titik::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #fff;opacity:0}
+.sedang-putar .titik::after{animation:denyut 1.66s ease-out infinite}
+@keyframes denyut{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(3)}}
+.potret-foto{position:relative;width:85%;margin:-14px 0 0 auto}
+.potret-foto img{width:100%;height:auto;-webkit-mask:linear-gradient(#000 80%,transparent 99%);mask:linear-gradient(#000 80%,transparent 99%)}
+.ganti-foto{
+  position:absolute;left:50%;bottom:10px;translate:-50% 0;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  padding:9px 18px;border-radius:99px;background:rgba(32,31,29,.82);border:1px solid var(--garis);font-size:.9rem;
+  opacity:0;transition:opacity .2s ease,background .2s ease;cursor:pointer;
+}
+.potret-foto:hover .ganti-foto,.ganti-foto:focus-within,.belum-ada .ganti-foto{opacity:1}
+.ganti-foto:hover{background:var(--marun)}
+
+/* =========================================================
+   7. PORTFOLIO: kategori dan kartu
+   ========================================================= */
+.portfolio{padding-bottom:clamp(110px,10vw,150px)}
+.judul-besar{scroll-margin-top:148px;text-align:center;font-size:clamp(3.4rem,7vw,6.2rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;color:var(--mawar)}
+.kategori{scroll-margin-top:132px;margin-top:clamp(84px,9.4vw,136px)}
+.kategori:first-child{margin-top:clamp(18px,2.4vw,34px)}
+.kategori-atas{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:clamp(34px,5vw,72px);text-align:center}
+.kategori-atas h3{font-size:clamp(2.4rem,5.2vw,4.6rem);font-weight:400;line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}
+.alat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;opacity:.62;transition:opacity .2s ease}
+.kategori-atas:hover .alat,.alat:focus-within{opacity:1}
+.alat button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 14px;border:1px solid var(--garis);border-radius:99px;font-size:.88rem;transition:background .2s ease,border-color .2s ease}
+.alat button:hover{background:var(--marun);border-color:transparent}
+.galeri{display:grid;gap:clamp(40px,5.6vw,80px)}
+.baris{display:flex;align-items:flex-start;margin-inline:auto}
+.kartu{min-width:0;text-align:center}
+.bingkai{
+  position:relative;container-type:inline-size;border-radius:clamp(16px,1.7vw,24px);background:#fff;overflow:hidden;
+  transition:translate .4s var(--gerak),box-shadow .4s var(--gerak);
+}
+.bingkai:has(img){background:none}
+.kartu:hover .bingkai{translate:0 -6px;box-shadow:0 26px 50px -22px rgba(221,73,89,.6)}
+.isi-kartu{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;color:#b93a4a;border-radius:inherit}
+.isi-kartu:focus-visible{outline-color:var(--marun);outline-offset:-6px;border-radius:inherit}
+.isi-kartu img{width:100%;height:100%;object-fit:cover;background:#fff;transition:scale .8s var(--gerak)}
+.kartu:hover .isi-kartu img{scale:1.035}
+.isi-kartu img.memuat,.potret-foto img:not([src]){color:transparent;background:rgba(255,255,255,.12);animation:kedip 1.1s ease-in-out infinite alternate}
+.potret-foto img:not([src]){background:none}
+@keyframes kedip{to{opacity:.45}}
+.isi-kartu .kata{padding-inline:5cqi;line-height:1.14;overflow-wrap:anywhere}
+.isi-kartu .petunjuk{position:absolute;bottom:clamp(10px,4cqi,22px);left:0;right:0;display:flex;justify-content:center;align-items:center;gap:7px;font-size:clamp(.72rem,3cqi,.92rem);opacity:0;transition:opacity .2s ease}
+.kartu:hover .petunjuk,.isi-kartu:focus-visible .petunjuk{opacity:1}
+.alat-kartu{position:absolute;top:10px;right:10px;display:flex;gap:6px;opacity:0;transition:opacity .2s ease}
+.kartu:hover .alat-kartu,.alat-kartu:focus-within{opacity:1}
+.alat-kartu button{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--marun);color:#fff;transition:background .2s ease}
+.alat-kartu button:hover{background:var(--mawar)}
+.alat-kartu .ikon{width:17px;height:17px}
+.keterangan{margin:16px auto 0;max-width:25em;font-size:1.02rem;line-height:1.5}
+.keterangan b{display:block;font-weight:600}
+.keterangan p{color:rgba(255,255,255,.9);text-wrap:pretty;overflow-wrap:anywhere}
+.keterangan p[contenteditable]{border-radius:8px;cursor:text;transition:background .2s ease}
+.keterangan p[contenteditable]:hover{background:rgba(255,255,255,.08)}
+.keterangan p[contenteditable]:focus{outline:2px solid var(--mawar);outline-offset:4px;background:rgba(255,255,255,.06)}
+.keterangan p[contenteditable]:empty::before{content:"Tulis deskripsi";opacity:.5}
+.kosong-kategori{
+  width:min(100%,534px);aspect-ratio:16/9;margin-inline:auto;display:grid;place-content:center;justify-items:center;gap:10px;
+  border:2px dashed var(--garis);border-radius:24px;color:var(--teks-redup);text-align:center;transition:border-color .2s ease,color .2s ease;
+}
+button.kosong-kategori:hover{border-color:var(--mawar);color:#fff}
+.kosong-kategori .ikon{width:34px;height:34px;stroke-width:1.6}
+.sorot .bingkai{animation:sorot 1.8s ease-out}
+@keyframes sorot{0%,45%{box-shadow:0 0 0 5px var(--mawar)}100%{box-shadow:0 0 0 18px transparent}}
+
+/* Tombol + : menempel di bawah layar, lalu berhenti tepat di atas footer */
+.tambah{position:sticky;bottom:6px;z-index:40;height:0;pointer-events:none}
+.tambah-isi{position:absolute;right:clamp(16px,3.6vw,52px);bottom:20px}
+.tambah-isi>*{pointer-events:auto}
+.tombol-tambah{width:92px;height:92px;display:grid;place-items:center;border-radius:50%;background:var(--marun);box-shadow:0 18px 40px -12px rgba(0,0,0,.7);transition:background .2s ease,scale .3s var(--gerak)}
+.tombol-tambah:hover{background:#9c2f3f;scale:1.05}
+.tombol-tambah .ikon{width:44px;height:44px;stroke-width:2.2;transition:rotate .35s var(--gerak)}
+.tombol-tambah[aria-expanded=true] .ikon{rotate:135deg}
+
+/* =========================================================
+   8. FOOTER
+   ========================================================= */
+.kaki{position:relative;isolation:isolate;background:var(--marun);overflow:hidden}
+.kaki::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background-image:linear-gradient(to right,rgba(255,255,255,.13) var(--tebal),transparent calc(var(--tebal) + 1px)),linear-gradient(to bottom,rgba(255,255,255,.13) var(--tebal),transparent calc(var(--tebal) + 1px));
+  background-size:var(--sel) var(--sel);
+  -webkit-mask:radial-gradient(ellipse 60% 90% at 100% 0,#000,transparent 100%);mask:radial-gradient(ellipse 60% 90% at 100% 0,#000,transparent 100%);
+}
+.ajakan{display:flex;align-items:center;justify-content:space-between;gap:32px 64px;flex-wrap:wrap;padding-block:clamp(48px,5.4vw,76px)}
+.ajakan>div:first-child{flex:1 1 420px}
+.ajakan h2{font-size:clamp(1.9rem,3.7vw,3.2rem);font-weight:600;line-height:1.16;letter-spacing:-.015em;max-width:14em;text-wrap:balance}
+.ajakan p{margin-top:12px;max-width:34em;color:rgba(255,255,255,.86)}
+.ajakan-tombol{display:flex;flex-wrap:wrap;gap:12px}
+.tombol{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 28px;border-radius:99px;border:1.5px solid #fff;font-weight:500;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.tombol.utama{background:#fff;color:var(--marun)}
+.tombol.utama:hover{background:#ffe3e6;border-color:#ffe3e6}
+.tombol.garis:hover{background:rgba(255,255,255,.14)}
+.kaki-kolom{display:grid;grid-template-columns:1.55fr .8fr .9fr 1.35fr;gap:44px clamp(28px,4vw,60px);padding-block:clamp(40px,4.6vw,62px);border-top:1px solid rgba(255,255,255,.22)}
+.merek{font-size:2.25rem;line-height:1.06;letter-spacing:-.01em}
+.merek+p{margin-top:16px;max-width:25em;color:rgba(255,255,255,.86);font-size:.98rem}
+.sosial{display:flex;gap:10px;margin-top:22px}
+.sosial a{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.2);transition:background .2s ease,color .2s ease,translate .3s var(--gerak)}
+.sosial a:hover{background:#fff;color:var(--marun);translate:0 -3px}
+.sosial .ikon{width:21px;height:21px}
+.kaki h3{font-size:1.3rem;font-weight:500;line-height:1.3;margin-bottom:14px}
+.kaki-tautan a,.kaki-tautan button{display:inline-flex;align-items:center;gap:11px;min-height:38px;color:rgba(255,255,255,.88);transition:color .2s ease,translate .3s var(--gerak);text-align:left;overflow-wrap:anywhere}
+.kaki-tautan a:hover,.kaki-tautan button:hover{color:#fff;translate:5px 0}
+.kaki-tautan .ikon{width:17px;height:17px;opacity:.75}
+.kontak{display:grid;gap:10px}
+.kontak a{display:grid;grid-template-columns:46px 1fr;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:18px;background:rgba(0,0,0,.16);transition:background .2s ease}
+.kontak a:hover{background:rgba(0,0,0,.32)}
+.kontak span:first-child{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:#fff;color:var(--marun)}
+.kontak .ikon{width:22px;height:22px}
+.kontak small{display:block;font-size:.84rem;line-height:1.3;color:rgba(255,255,255,.8)}
+.kontak b{display:block;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.kaki-bawah{display:flex;align-items:center;justify-content:space-between;gap:14px 32px;flex-wrap:wrap;padding-block:22px 26px;border-top:1px solid rgba(255,255,255,.22);font-size:.93rem;color:rgba(255,255,255,.86)}
+.ke-atas{display:inline-flex;align-items:center;gap:10px;min-height:40px}
+.ke-atas .ikon{transition:translate .3s var(--gerak)}
+.ke-atas:hover{color:#fff}
+.ke-atas:hover .ikon{translate:0 -4px}
+
+/* =========================================================
+   9. DIALOG, PENAMPIL FOTO, PEMBERITAHUAN
+   ========================================================= */
+dialog{color:#fff;border:0;padding:0}
+dialog::backdrop{background:rgba(20,17,17,.66);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+dialog[open]{animation:dialog .4s var(--gerak)}
+dialog[open]::backdrop{animation:muncul .3s ease}
+@keyframes dialog{from{opacity:0;transform:translateY(24px) scale(.97);filter:blur(10px)}}
+@keyframes muncul{from{opacity:0}}
+.dlg{width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:var(--marun);border-radius:28px;box-shadow:0 40px 100px -20px rgba(0,0,0,.8);scrollbar-color:rgba(255,255,255,.4) transparent}
+.dlg.lebar{width:min(880px,calc(100vw - 28px))}
+.dlg form{padding:clamp(22px,3vw,34px)}
+.dlg-atas{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.dlg-atas h2{font-size:1.75rem;font-weight:400;line-height:1.2}
+.kolom{display:block;margin-bottom:16px}
+.kolom>span,.rasio legend{display:block;margin-bottom:7px;font-size:.95rem;font-weight:500;padding:0}
+.kolom input,.kolom select,.kolom textarea{width:100%;min-height:50px;padding:12px 16px;background:rgba(0,0,0,.2);border:1.5px solid var(--garis);border-radius:14px;outline:0;transition:border-color .2s ease,background .2s ease}
+.kolom textarea{display:block;min-height:104px;resize:vertical;line-height:1.5}
+.kolom select{appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:20px}
+.kolom option{color:#222;background:#fff}
+.kolom ::placeholder{color:rgba(255,255,255,.62)}
+.kolom :is(input,select,textarea):focus{border-color:#fff;background-color:rgba(0,0,0,.3)}
+.salah{margin:-8px 0 14px;font-size:.92rem;color:#ffd5d9}
+.dk-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,3vw,32px)}
+.pilih-foto{display:grid;place-items:center;height:304px;padding:16px;border:2px dashed var(--garis);border-radius:20px;background:rgba(0,0,0,.16);cursor:pointer;transition:border-color .2s ease,background .2s ease}
+.pilih-foto:hover,.pilih-foto.seret,.pilih-foto:focus-within{border-color:#fff;background:rgba(0,0,0,.26)}
+.pratinjau{display:grid;place-items:center;background:#fff;color:#b93a4a;border-radius:14px;overflow:hidden;transition:width .4s var(--gerak),height .4s var(--gerak);text-align:center}
+.pratinjau img{width:100%;height:100%;object-fit:cover}
+.pratinjau>span{display:grid;justify-items:center;gap:5px;padding:10px;font-size:.92rem;line-height:1.35}
+.pratinjau .ikon{width:30px;height:30px;stroke-width:1.7}
+.foto-aksi{display:flex;justify-content:space-between;gap:12px;min-height:30px;margin-top:8px;font-size:.89rem;color:var(--teks-redup)}
+.foto-aksi button{text-decoration:underline;text-underline-offset:4px}
+.rasio{border:0;margin:8px 0 0;padding:0}
+.rasio-pilihan{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.rasio-pilihan label{position:relative;display:grid;grid-template-rows:34px auto;justify-items:center;align-items:center;gap:6px;padding:11px 4px 8px;border:1.5px solid var(--garis);border-radius:14px;font-size:.92rem;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.rasio-pilihan i{display:block;border:2px solid currentColor;border-radius:4px}
+.rasio-pilihan label:hover{border-color:#fff}
+.rasio-pilihan label:has(:checked){background:#fff;border-color:#fff;color:var(--marun);font-weight:600}
+.rasio-pilihan label:has(:disabled){opacity:.45;cursor:not-allowed}
+.rasio-pilihan label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.rasio-pilihan input{position:absolute;opacity:0;pointer-events:none}
+.dlg-bawah{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.dlg-bawah .tombol{min-height:50px;padding-inline:24px}
+.tombol.polos{border-color:transparent}
+.tombol.polos:hover{background:rgba(0,0,0,.2)}
+
+.penampil{width:100vw;height:100dvh;max-width:none;max-height:none;background:none;overflow:hidden}
+.penampil[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:18px;padding:clamp(64px,7vh,84px) clamp(14px,7vw,110px) 30px}
+.penampil img{max-width:100%;max-height:100%;min-height:0;border-radius:16px;object-fit:contain;box-shadow:0 40px 100px -30px #000}
+.penampil-teks{text-align:center;max-width:44em;min-height:3em}
+.penampil-teks b{display:block;font-weight:600;font-size:1.15rem}
+.penampil-teks p{color:rgba(255,255,255,.86)}
+.penampil .bulat{position:absolute;width:52px;height:52px;background:var(--marun)}
+.penampil .bulat:hover{background:var(--mawar)}
+.pn-tutup{top:18px;right:18px}
+.pn-kiri{left:18px;top:50%;translate:0 -50%}
+.pn-kanan{right:18px;top:50%;translate:0 -50%}
+
+.kabar{position:fixed;left:50%;bottom:26px;translate:-50% 0;z-index:120;display:flex;align-items:center;gap:18px;width:max-content;max-width:calc(100vw - 32px);padding:13px 24px;border-radius:18px;background:#fff;color:#3a1a1f;box-shadow:0 24px 60px -16px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(20px);filter:blur(8px);transition:opacity .25s ease,transform .35s var(--gerak),filter .25s ease,visibility 0s .35s}
+.kabar.tampil{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:0s}
+.kabar button{flex:none;font-weight:600;color:var(--marun);text-decoration:underline;text-underline-offset:4px}
+.kabar :focus-visible{outline-color:var(--marun)}
+
+/* =========================================================
+   10. KHUSUS ADMIN: gerbang masuk dan status simpan
+   ========================================================= */
+html:not(.kelola) :is(.halaman,footer,.status),.kelola .gerbang{display:none}
+.gerbang{position:relative;isolation:isolate;min-height:100dvh;display:grid;place-items:center;padding:24px}
+.gerbang-isi{width:min(450px,100%);padding:clamp(28px,5vw,44px);background:var(--marun);border-radius:28px;box-shadow:0 40px 100px -20px rgba(0,0,0,.8)}
+.gerbang h1{font-size:clamp(2rem,5vw,2.6rem);font-weight:600;line-height:1.15}
+.gerbang p{margin:12px 0 26px;color:rgba(255,255,255,.88);overflow-wrap:anywhere}
+.gerbang .tombol{min-height:46px}
+.gerbang a{display:table;margin-top:20px;text-decoration:underline;text-underline-offset:5px}
+.status{position:fixed;left:clamp(16px,3.6vw,52px);bottom:24px;z-index:45;display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:6px 18px;border:1px solid var(--garis);border-radius:99px;background:#2b2927;font-size:.88rem;cursor:default}
+.status i{width:9px;height:9px;border-radius:50%;background:#7ddc9a}
+.status.sibuk i{background:#ffd27a}
+.status.gagal{background:#fff;color:#3a1a1f;cursor:pointer}
+.status.gagal i{background:var(--mawar)}
+.kaki-bawah{padding-bottom:84px}
+
+/* =========================================================
+   11. LAYAR KECIL
+   ========================================================= */
+@media (max-resolution:.9dppx){:root{--tebal:2px}}
+@media (hover:none){
+  .alat,.alat-kartu,.ganti-foto{opacity:1}
+}
+@media (max-width:1020px){
+  .kaki-kolom{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .kepala-isi{grid-template-columns:minmax(0,1fr) auto;padding-block:16px 12px;gap:14px}
+  .nav{display:none}
+  .menu-hp{display:block}
+  .cari-kotak{height:48px;padding-inline:20px 16px}
+  .panel-lainnya{top:8px;right:-6px}
+  .panel{padding:20px 18px 26px 28px}
+  .panel-menu{padding-left:6px}
+  .akun{margin-left:6px}
+  .beranda-isi{grid-template-columns:1fr;gap:56px}
+  .potret{margin-inline:auto;width:min(100%,360px)}
+  .tombol-tambah{width:70px;height:70px}
+  .tombol-tambah .ikon{width:34px;height:34px}
+  .keterangan{font-size:.95rem;margin-top:12px}
+  .dk-grid{grid-template-columns:1fr;gap:8px}
+  .pilih-foto{height:236px}
+  .rasio-pilihan{grid-template-columns:repeat(4,1fr)}
+  .penampil[open]{padding-inline:14px}
+  .pn-kiri,.pn-kanan{top:auto;bottom:18px;translate:none}
+  .penampil-teks{padding-inline:62px}
+}
+@media (max-width:560px){
+  .statistik{justify-content:space-between;gap:8px}
+  .statistik li{width:auto;flex:1;font-size:.86rem}
+  .statistik strong{width:68px;height:68px;font-size:1.3rem}
+  .kaki-kolom{gap:36px 20px}
+  .kaki-kolom>:first-child,.kaki-kolom>:last-child{grid-column:1/-1}
+  .ajakan-tombol,.ajakan-tombol .tombol{width:100%}
+  .alat-kartu{top:7px;right:7px;gap:4px}
+  .alat-kartu button{width:34px;height:34px}
+  .keterangan{font-size:.9rem}
+  .js .rv{transform:translate3d(-44px,0,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .tirai{display:none}
+  .js .rv,.js .rv.pudar{transform:none;filter:none}
+  .js .rv.in{transition:opacity .4s ease}
+  .sedang-putar .titik::after,dialog[open]{animation:none}
+}
+</style>
+</head>
+
+<body>
+<!-- Kumpulan ikon -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cari" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20.5 20.5-5.2-5.2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 6h17M3.5 12h17M3.5 18h17"/></symbol>
+  <symbol id="i-silang" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-putar" viewBox="0 0 24 24"><path d="M6 3.8v16.4a1 1 0 0 0 1.5.86l14-8.2a1 1 0 0 0 0-1.72l-14-8.2A1 1 0 0 0 6 3.8Z"/></symbol>
+  <symbol id="i-berhenti" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/></symbol>
+  <symbol id="i-tambah" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-ubah" viewBox="0 0 24 24"><path d="M4 20h4.2L19.4 8.8a2.4 2.4 0 0 0 0-3.4l-.8-.8a2.4 2.4 0 0 0-3.4 0L4 15.8V20ZM13.5 6.3l4.2 4.2"/></symbol>
+  <symbol id="i-hapus" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 11v5M13.7 11v5"/></symbol>
+  <symbol id="i-gambar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.7" cy="10" r="1.6"/><path d="m4 17.5 5-4.6 3.4 3 3.3-3.6 4.8 4.7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5a2 2 0 0 1 2-2h4l2.2 2.5H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5ZM12 11v5M9.5 13.5h5"/></symbol>
+  <symbol id="i-atas" viewBox="0 0 24 24"><path d="M12 20V4.5M5.5 11 12 4.5l6.5 6.5"/></symbol>
+  <symbol id="i-kiri" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-kanan" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-rumah" viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2M6 9.5V20h12V9.5M10 20v-5.5h4V20"/></symbol>
+  <symbol id="i-kisi" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-bintang" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6Z"/></symbol>
+  <symbol id="i-surel" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><path d="M17.1 6.9h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></symbol>
+</svg>
+
+<div class="tirai" aria-hidden="true"></div>
+
+<!-- ================= GERBANG MASUK ADMIN ================= -->
+<div class="gerbang">
+  <div class="latar" aria-hidden="true"></div>
+  <div class="gerbang-isi">
+    <h1>Halaman admin</h1>
+    <p id="gerbang-teks" role="status">Memeriksa akun ...</p>
+    <button class="akun-masuk" id="gerbang-masuk" type="button" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span>Masuk dengan Google</span>
+    </button>
+    <button class="tombol garis" id="gerbang-keluar" type="button" hidden>Ganti akun</button>
+    <a href="index.html">Lihat website publik</a>
+  </div>
+</div>
+<button class="status" id="status" type="button"><i></i><span id="status-teks" role="status">Memuat ...</span></button>
+
+<div class="halaman">
+  <div class="latar" aria-hidden="true"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="kepala" id="kepala">
+    <div class="wadah kepala-isi">
+      <div class="cari rv" role="search">
+        <label class="cari-kotak">
+          <svg class="ikon" aria-hidden="true"><use href="#i-cari"/></svg>
+          <span class="sr">Cari karya atau kategori</span>
+          <input id="cari" type="search" placeholder="Cari ..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cari-hasil" aria-autocomplete="list">
+        </label>
+        <ul class="cari-hasil" id="cari-hasil" role="listbox" aria-label="Hasil pencarian" hidden></ul>
+      </div>
+
+      <nav class="nav rv" style="--d:.1s" aria-label="Navigasi utama">
+        <a href="#beranda" data-nav="beranda">Beranda</a>
+        <a href="#portofolio" data-nav="portofolio">Portofolio</a>
+        <a href="ulasan.html">Ulasan</a>
+      </nav>
+
+      <button class="tombol-menu" id="tombol-menu" type="button" aria-label="Buka menu Lainnya" aria-expanded="false" aria-controls="panel-lainnya">
+        <svg class="ikon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+
+      <!-- Panel "Lainnya" -->
+      <div class="panel panel-lainnya" id="panel-lainnya" role="dialog" aria-labelledby="judul-lainnya" inert>
+        <div class="panel-atas">
+          <h2 id="judul-lainnya">Lainnya</h2>
+          <button class="bulat" type="button" data-tutup-panel aria-label="Tutup menu"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button>
+        </div>
+        <div class="panel-menu">
+          <button class="lagu" id="tombol-lagu" type="button">
+            <span class="teks" id="teks-lagu">Putar lagu</span>
+            <svg class="ikon isi-penuh" aria-hidden="true"><use id="ikon-lagu" href="#i-putar"/></svg>
+          </button>
+          <div class="lagu-atur">
+            <button id="ganti-lagu" type="button"><span class="teks">Ganti lagu</span></button>
+            <button id="lagu-bawaan" type="button" hidden><span class="teks">Pakai lagu bawaan</span></button>
+          </div>
+          <ul class="menu-hp">
+            <li><a href="#beranda"><span class="teks">Beranda</span></a></li>
+            <li><a href="#portofolio"><span class="teks">Portofolio</span></a></li>
+            <li><a href="ulasan.html"><span class="teks">Ulasan</span></a></li>
+            <li><hr></li>
+          </ul>
+          <ul class="daftar-kategori" id="menu-kategori"></ul>
+        </div>
+        <!-- Akun admin -->
+        <div class="akun" id="akun">
+          <div class="akun-profil">
+            <span class="akun-foto" id="akun-foto"></span>
+            <span><b id="akun-nama"></b><small id="akun-email"></small></span>
+            <button class="akun-keluar" id="akun-keluar" type="button">Keluar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= BERANDA ================= -->
+    <section class="beranda" id="beranda" aria-labelledby="nama">
+      <div class="wadah beranda-isi">
+        <div>
+          <h1 class="nama rv" id="nama" style="--d:.1s">Nadilla</h1>
+          <p class="peran rv" style="--d:.2s">| Multimedia Designer</p>
+          <p class="pengantar rv" style="--d:.32s">Saya merancang konten grafis dan fotografi yang menyampaikan pesan dengan jelas, tampil konsisten, dan mudah diingat, mulai dari konsep pertama hingga hasil akhir.</p>
+          <ul class="statistik">
+            <li class="rv" style="--d:.42s"><strong data-hitung="3">3+</strong>Pengalaman desain</li>
+            <li class="rv" style="--d:.52s"><strong data-hitung="5">5+</strong>Kolaborasi yang dicapai</li>
+            <li class="rv" style="--d:.62s"><strong data-hitung="30">30+</strong>Total dari hasil desain</li>
+          </ul>
+        </div>
+
+        <div class="potret">
+          <div class="potret-judul rv" style="--d:.3s">
+            <div>
+              <p>Portfolio</p>
+              <p class="potret-nama">Nadia Nadilla Fathanah</p>
+            </div>
+            <span class="titik" aria-hidden="true"></span>
+          </div>
+          <div class="potret-foto rv pudar" style="--d:.45s">
+            <img id="foto" alt="Foto Nadia Nadilla Fathanah" width="528" height="630">
+            <label class="ganti-foto">
+              <svg class="ikon" aria-hidden="true"><use href="#i-gambar"/></svg>Ganti foto
+              <input class="sr" id="input-foto" type="file" accept="image/*">
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PORTFOLIO ================= -->
+    <section class="portfolio" aria-labelledby="portofolio">
+      <div class="wadah">
+        <h2 class="judul-besar rv pudar" id="portofolio">Portfolio</h2>
+        <div id="kategori"></div>
+      </div>
+    </section>
+
+    <!-- ================= TOMBOL + ================= -->
+    <div class="tambah">
+      <div class="tambah-isi">
+        <div class="panel panel-tambah" id="panel-tambah" role="dialog" aria-labelledby="judul-tambah" inert>
+          <div class="panel-atas"><h2 id="judul-tambah">Tambah</h2></div>
+          <div class="panel-menu">
+            <div><button type="button" id="buka-kategori"><svg class="ikon" aria-hidden="true"><use href="#i-folder"/></svg><span class="teks">Kategori baru</span></button></div>
+            <div><button type="button" id="buka-konten"><svg class="ikon" aria-hidden="true"><use href="#i-gambar"/></svg><span class="teks">Konten isi</span></button></div>
+            <hr>
+            <div><a href="index.html" target="_blank"><svg class="ikon" aria-hidden="true"><use href="#i-rumah"/></svg><span class="teks">Lihat website publik</span></a></div>
+          </div>
+        </div>
+        <button class="tombol-tambah" id="tombol-tambah" type="button" aria-label="Tambah kategori atau konten" aria-expanded="false" aria-controls="panel-tambah">
+          <svg class="ikon" aria-hidden="true"><use href="#i-tambah"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="kaki">
+    <div class="wadah">
+      <div class="ajakan">
+        <div class="rv">
+          <h2>Punya ide yang ingin diwujudkan?</h2>
+          <p>Ceritakan kebutuhan visualmu. Kita bahas konsep, gaya, dan hasil akhirnya bersama.</p>
+        </div>
+        <div class="ajakan-tombol rv" style="--d:.12s">
+          <a class="tombol utama" href="https://wa.me/6285820780607?text=Halo%20Nadilla%2C%20saya%20ingin%20berdiskusi%20tentang%20proyek%20desain." target="_blank" rel="noopener"><svg class="ikon isi-penuh" aria-hidden="true"><use href="#i-whatsapp"/></svg>Chat di WhatsApp</a>
+          <a class="tombol garis" href="mailto:nadilla446@gmail.com"><svg class="ikon" aria-hidden="true"><use href="#i-surel"/></svg>Kirim email</a>
+        </div>
+      </div>
+
+      <div class="kaki-kolom">
+        <div class="rv">
+          <p class="merek">Nad's<br>Portfolio</p>
+          <p>Kumpulan karya desain grafis dan fotografi Nadia Nadilla Fathanah, dikerjakan dengan perhatian pada komposisi, warna, dan cerita.</p>
+          <div class="sosial">
+            <a href="https://wa.me/6285820780607" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="ikon isi-penuh" aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
+            <a href="https://www.instagram.com/nadonframes" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ikon" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+            <a href="mailto:nadilla446@gmail.com" aria-label="Email"><svg class="ikon" aria-hidden="true"><use href="#i-surel"/></svg></a>
+          </div>
+        </div>
+
+        <nav class="rv" style="--d:.1s" aria-label="Navigasi footer">
+          <h3>Jelajahi</h3>
+          <ul class="kaki-tautan">
+            <li><button type="button" id="kaki-cari"><svg class="ikon" aria-hidden="true"><use href="#i-cari"/></svg>Cari</button></li>
+            <li><a href="#beranda"><svg class="ikon" aria-hidden="true"><use href="#i-rumah"/></svg>Beranda</a></li>
+            <li><a href="#portofolio"><svg class="ikon" aria-hidden="true"><use href="#i-kisi"/></svg>Portofolio</a></li>
+            <li><a href="ulasan.html"><svg class="ikon" aria-hidden="true"><use href="#i-bintang"/></svg>Ulasan</a></li>
+          </ul>
+        </nav>
+
+        <nav class="rv" style="--d:.2s" aria-label="Kategori karya">
+          <h3>Kategori</h3>
+          <ul class="kaki-tautan" id="kaki-kategori"></ul>
+        </nav>
+
+        <div class="rv" style="--d:.3s">
+          <h3>Hubungi</h3>
+          <div class="kontak">
+            <a href="https://wa.me/6285820780607" target="_blank" rel="noopener"><span><svg class="ikon isi-penuh" aria-hidden="true"><use href="#i-whatsapp"/></svg></span><span><small>WhatsApp</small><b>+62 858 2078 0607</b></span></a>
+            <a href="https://www.instagram.com/nadonframes" target="_blank" rel="noopener"><span><svg class="ikon" aria-hidden="true"><use href="#i-instagram"/></svg></span><span><small>Instagram</small><b>@nadonframes</b></span></a>
+            <a href="mailto:nadilla446@gmail.com"><span><svg class="ikon" aria-hidden="true"><use href="#i-surel"/></svg></span><span><small>Email</small><b>nadilla446@gmail.com</b></span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="kaki-bawah">
+        <p>© <span id="tahun">2026</span> Nadia Nadilla Fathanah. Seluruh karya dilindungi hak cipta.</p>
+        <a class="ke-atas" href="#beranda">Kembali ke atas<svg class="ikon" aria-hidden="true"><use href="#i-atas"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= DIALOG KATEGORI ================= -->
+<dialog class="dlg" id="dlg-kategori" aria-labelledby="dkat-judul">
+  <form method="dialog" novalidate>
+    <div class="dlg-atas">
+      <h2 id="dkat-judul">Kategori baru</h2>
+      <button class="bulat" type="button" data-tutup aria-label="Tutup"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button>
+    </div>
+    <label class="kolom"><span>Nama kategori</span><input id="dkat-nama" maxlength="40" autocomplete="off" placeholder="Contoh: Videografi" aria-describedby="dkat-salah"></label>
+    <p class="salah" id="dkat-salah" role="alert" hidden></p>
+    <div class="dlg-bawah">
+      <button class="tombol polos" type="button" data-tutup>Batal</button>
+      <button class="tombol utama" type="submit" id="dkat-simpan">Tambah kategori</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ================= DIALOG KONTEN ================= -->
+<dialog class="dlg lebar" id="dlg-konten" aria-labelledby="dk-judul">
+  <form method="dialog" novalidate>
+    <div class="dlg-atas">
+      <h2 id="dk-judul">Konten isi</h2>
+      <button class="bulat" type="button" data-tutup aria-label="Tutup"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button>
+    </div>
+    <div class="dk-grid">
+      <div>
+        <label class="pilih-foto" id="pilih-foto">
+          <input class="sr" id="dk-foto" type="file" accept="image/*">
+          <span class="pratinjau" id="pratinjau"></span>
+        </label>
+        <div class="foto-aksi"><span id="dk-info">Pratinjau mengikuti rasio yang dipilih</span><button type="button" id="dk-hapus-foto" hidden>Hapus foto</button></div>
+      </div>
+      <div>
+        <label class="kolom"><span>Kategori</span><select id="dk-kategori"></select></label>
+        <label class="kolom"><span>Judul</span><input id="dk-nama" maxlength="60" autocomplete="off" placeholder="Contoh: Poster acara kampus"></label>
+        <label class="kolom"><span>Deskripsi</span><textarea id="dk-desk" maxlength="240" placeholder="Ceritakan singkat tentang karya ini"></textarea></label>
+      </div>
+    </div>
+    <fieldset class="rasio">
+      <legend>Ukuran (rasio)</legend>
+      <div class="rasio-pilihan" id="dk-rasio"></div>
+    </fieldset>
+    <div class="dlg-bawah">
+      <button class="tombol polos" type="button" data-tutup>Batal</button>
+      <button class="tombol utama" type="submit" id="dk-simpan">Tambah konten</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ================= PENAMPIL FOTO ================= -->
+<dialog class="penampil" id="penampil" aria-label="Penampil foto">
+  <img id="pn-foto" alt="">
+  <div class="penampil-teks"><b id="pn-judul"></b><p id="pn-desk"></p></div>
+  <button class="bulat pn-kiri" type="button" id="pn-kiri" aria-label="Sebelumnya"><svg class="ikon" aria-hidden="true"><use href="#i-kiri"/></svg></button>
+  <button class="bulat pn-kanan" type="button" id="pn-kanan" aria-label="Berikutnya"><svg class="ikon" aria-hidden="true"><use href="#i-kanan"/></svg></button>
+  <button class="bulat pn-tutup" type="button" data-tutup aria-label="Tutup"><svg class="ikon" aria-hidden="true"><use href="#i-silang"/></svg></button>
+</dialog>
+
+<input class="sr" id="input-lagu" type="file" accept="audio/*" tabindex="-1" aria-hidden="true">
+<div class="kabar" id="kabar" role="status"><span id="kabar-teks"></span><button type="button" id="kabar-aksi" hidden></button></div>
+
+<script type="module">
+/* =========================================================
+   1. SAMBUNGAN KE FIREBASE. Isinya harus sama di index.html dan admin.html
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyAl•••••••••••••••••••••••••••••••",
+  authDomain: "nad-s-portfolio.firebaseapp.com",
+  projectId: "nad-s-portfolio",
+  storageBucket: "nad-s-portfolio.firebasestorage.app",
+  messagingSenderId: "95669498969",
+  appId: "1:95669498969:web:b00bbbabb91018aea06d48",
+  measurementId: "G-V11Y3B1JN9"
+};
+const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const app = import(SDK + 'firebase-app.js').then(m => m.initializeApp(firebaseConfig));
+const lite = import(SDK + 'firebase-firestore-lite.js');
+async function db() {
+  const [a, f] = await Promise.all([app, lite]);
+  return { f, basis: f.getFirestore(a), dok: jalur => f.doc(f.getFirestore(a), jalur) };
+}
+async function baca(jalur) {
+  const { f, dok } = await db(), s = await f.getDoc(dok(jalur));
+  return s.exists() ? s.data() : null;
+}
+
+/* Foto dan lagu disimpan sebagai potongan di koleksi "media", lalu diingat browser agar hemat kuota */
+const media = new Map(), siap = {};
+function ambilMedia(ref) {
+  if (!media.has(ref)) media.set(ref, (async () => {
+    const lemari = await self.caches?.open('nad-media').catch(() => null), kunci = location.origin + '/nad-media/' + ref;
+    const ada = await lemari?.match(kunci);
+    if (ada) return siap[ref] = await ada.text();
+    const [id, n] = ref.split('.');
+    const potongan = await Promise.all(Array.from({ length: +n }, (_, i) => baca(`media/${id}-${i}`)));
+    const isi = potongan.map(p => p.data).join('');
+    await lemari?.put(kunci, new Response(isi)).catch(() => {});
+    return siap[ref] = isi;
+  })().catch(e => { media.delete(ref); throw e; }));
+  return media.get(ref);
+}
+/* =========================================================
+   2. ALAT BANTU
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const akar = document.documentElement;
+const batasi = (n, a, b) => Math.min(b, Math.max(a, n));
+const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+function el(tag, sifat = {}, ...anak) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(sifat)) {
+    if (v == null || v === false) continue;
+    if (k === 'teks') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  n.append(...anak.filter(Boolean));
+  return n;
+}
+function ikon(nama, kelas = 'ikon') {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg class="${kelas}" aria-hidden="true"><use href="#i-${nama}"/></svg>`;
+  return t.content.firstChild;
+}
+/* Pilihan rasio. Tambah baris baru untuk menambah pilihan (samakan juga di index.html) */
+const RASIO = [
+  ['16:9', 16/9], ['21:9', 21/9], ['2:1', 2], ['3:2', 3/2], ['4:3', 4/3], ['5:4', 5/4],
+  ['1:1', 1], ['4:5', 4/5], ['3:4', 3/4], ['2:3', 2/3], ['9:16', 9/16], ['Asli', 0]
+];
+const MAP_RASIO = new Map(RASIO);
+const nilaiRasio = it => it.rasio === 'Asli' && it.w && it.h ? batasi(it.w / it.h, .4, 3) : MAP_RASIO.get(it.rasio) || 16/9;
+/* Foto baru diambil dari database saat hampir terlihat di layar */
+const pemuat = new IntersectionObserver(d => d.forEach(e => { if (e.isIntersecting) { pemuat.unobserve(e.target); e.target.muat(); } }), { rootMargin: '500px' });
+function gambar(it, alt) {
+  const im = el('img', { alt, decoding: 'async' }), langsung = it.foto || siap[it.media];
+  if (langsung) { im.src = langsung; return im; }
+  im.className = 'memuat';
+  im.muat = () => ambilMedia(it.media).then(
+    s => { im.src = s; im.className = ''; },
+    () => im.replaceWith(el('span', { class: 'kata', teks: alt, style: 'font-size:9cqi' })));
+  pemuat.observe(im);
+  return im;
+}
+let kabarTimer;
+function kabar(teks, aksi, fungsi) {
+  const k = $('#kabar'), b = $('#kabar-aksi');
+  $('#kabar-teks').textContent = teks;
+  b.hidden = !aksi; b.textContent = aksi || '';
+  b.onclick = () => { k.classList.remove('tampil'); fungsi && fungsi(); };
+  k.classList.add('tampil');
+  clearTimeout(kabarTimer);
+  kabarTimer = setTimeout(() => k.classList.remove('tampil'), aksi ? 8000 : 4200);
+}
+
+/* =========================================================
+   3. ISI AWAL. Hanya dipakai sekali, saat database masih kosong
+   ========================================================= */
+const BAWAAN = {
+  foto: null, lagu: null,
+  kategori: [
+    { id: 'gfx', nama: 'GFX', isi: [
+      { id: 'g1', judul: 'Poster',           desk: 'Komposisi tegas dengan informasi penting yang terbaca dalam sekali pandang.', rasio: '16:9' },
+      { id: 'g2', judul: 'Media Sosial',     desk: 'Konten feed dan story dengan gaya visual yang konsisten di setiap unggahan.', rasio: '16:9' },
+      { id: 'g3', judul: 'Identitas Visual', desk: 'Logo, warna, dan tipografi yang menyatukan karakter sebuah brand.', rasio: '16:9' },
+      { id: 'g4', judul: 'Ilustrasi',        desk: 'Ilustrasi digital yang memperkuat cerita dan suasana sebuah pesan.', rasio: '16:9' }
+    ]},
+    { id: 'fotografi', nama: 'Fotografi', isi: [
+      { id: 'f1', judul: 'Potret', desk: 'Pencahayaan lembut yang menonjolkan ekspresi dan karakter subjek.', rasio: '16:9' },
+      { id: 'f2', judul: 'Produk', desk: 'Foto produk yang bersih dan detail, siap dipakai untuk promosi.', rasio: '16:9' }
+    ]}
+  ]
+};
+
+/* =========================================================
+   4. PENYIMPANAN KE DATABASE. Setiap perubahan langsung tampil di website publik
+   ========================================================= */
+let data = null, diubahAwan = 0, perluSimpan = false, sedangSimpan = false, jamBersih;
+const semuaIsi = () => [data.foto, ...data.kategori.flatMap(k => k.isi)].filter(Boolean);
+const refDipakai = () => [...semuaIsi().map(it => it.media), data.lagu?.media].filter(Boolean);
+const dikenal = new Set(JSON.parse(localStorage.getItem('nad-media') || '[]'));
+const catat = () => localStorage.setItem('nad-media', JSON.stringify([...dikenal]));
+
+function tandai(teks, jenis = '') {
+  $('#status').className = 'status ' + jenis;
+  $('#status-teks').textContent = teks;
+}
+async function unggah(isi) {
+  const { f, dok } = await db(), id = idBaru(), UKURAN = 900000, n = Math.ceil(isi.length / UKURAN), ref = `${id}.${n}`;
+  dikenal.add(ref); catat();
+  await Promise.all(Array.from({ length: n }, (_, i) => f.setDoc(dok(`media/${id}-${i}`), { data: isi.slice(i * UKURAN, (i + 1) * UKURAN) })));
+  siap[ref] = isi; media.set(ref, Promise.resolve(isi));
+  return ref;
+}
+async function kirim() {
+  for (const it of semuaIsi()) if (it.foto && !it.media) {
+    const foto = it.foto, ref = await unggah(foto);
+    if (it.foto === foto) it.media = ref;
+  }
+  const lagu = data.lagu;
+  if (lagu && !lagu.media) lagu.media = await unggah(lagu.src);
+  const { f, basis, dok } = await db(), kini = Date.now();
+  const isi = {
+    versi: 2, diubah: kini, foto: data.foto?.media || null,
+    lagu: data.lagu?.media ? { nama: data.lagu.nama, media: data.lagu.media } : null,
+    kategori: data.kategori.map(k => ({ id: k.id, nama: k.nama, isi: k.isi.map(it => ({
+      id: it.id, judul: it.judul || '', desk: it.desk || '', rasio: it.rasio, media: it.media || null, w: it.w || 0, h: it.h || 0 })) }))
+  };
+  await f.runTransaction(basis, async t => {
+    const s = await t.get(dok('situs/utama')), awan = s.exists() ? s.data().diubah : 0;
+    if (awan === kini) return;
+    if (awan !== diubahAwan) throw new Error('bentrok');
+    t.set(dok('situs/utama'), isi);
+  });
+  diubahAwan = kini;
+}
+async function simpan() {
+  perluSimpan = true;
+  if (sedangSimpan) return;
+  sedangSimpan = true; clearTimeout(jamBersih);
+  tandai('Menyimpan ...', 'sibuk');
+  try {
+    while (perluSimpan) { perluSimpan = false; await kirim(); }
+    tandai('Tersimpan di website publik');
+    jamBersih = setTimeout(bersihkan, 15000);
+  } catch (e) {
+    const bentrok = e.message === 'bentrok';
+    perluSimpan = !bentrok;
+    tandai(bentrok ? 'Belum tersimpan. Muat ulang halaman' : 'Belum tersimpan. Klik untuk coba lagi', 'gagal');
+    if (bentrok) kabar('Website sudah diubah dari tab atau perangkat lain.', 'Muat ulang', () => location.reload());
+    else kabar(e.code === 'permission-denied' ? 'Database menolak perubahan. Cek email admin di Rules Firestore.' : 'Perubahan belum tersimpan. Cek koneksi internet.', 'Coba lagi', simpan);
+  } finally { sedangSimpan = false; }
+}
+$('#status').onclick = () => {
+  if (perluSimpan) simpan(); else if ($('#status').classList.contains('gagal')) location.reload();
+};
+addEventListener('beforeunload', e => { if (perluSimpan || sedangSimpan) e.preventDefault(); });
+/* Foto dan lagu yang sudah tidak dipakai dihapus dari database setelah waktu "Urungkan" lewat */
+async function bersihkan() {
+  try {
+    const awan = await baca('situs/utama');
+    if (perluSimpan || sedangSimpan || awan?.diubah !== diubahAwan) return;
+    const dipakai = new Set(refDipakai()), { f, dok } = await db();
+    for (const ref of [...dikenal]) if (!dipakai.has(ref)) {
+      const [id, n] = ref.split('.');
+      for (let i = 0; i < +n; i++) await f.deleteDoc(dok(`media/${id}-${i}`));
+      dikenal.delete(ref); catat();
+    }
+  } catch {}
+}
+/* Karya dari versi sebelumnya yang masih tersimpan di browser ini */
+const dataLama = () => new Promise(ok => {
+  const r = indexedDB.open('portfolio-nadilla', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('data');
+  r.onerror = () => ok(null);
+  r.onsuccess = () => {
+    const q = r.result.transaction('data').objectStore('data').get('isi');
+    q.onsuccess = () => ok(q.result); q.onerror = () => ok(null);
+  };
+});
+
+/* =========================================================
+   5. SUSUNAN KARTU
+   Tiap baris diisi penuh dan tingginya disamakan. Jumlah kartu per baris
+   mengikuti rasio dan banyaknya konten. 16:9 = dua kolom seperti referensi.
+   ========================================================= */
+function susun(isi, W) {
+  const kecil = W < 620, sedang = W < 960;
+  const celah = n => n < 2 ? 0 : kecil ? 16 : sedang ? (n === 2 ? 48 : 24) : ([0, 0, 118, 64, 44][n] || 32);
+  const w0 = kecil ? W : (W - celah(2)) / 2, luas = w0 * w0 * 9 / 16;
+  const r = isi.map(nilaiRasio), N = r.length;
+  const nilai = Array(N + 1).fill(Infinity), dari = [], lebarBaris = [];
+  nilai[0] = 0;
+  for (let b = 1; b <= N; b++) {
+    let jumlah = 0, logIdeal = 0;
+    for (let a = b - 1; a >= Math.max(0, b - 8); a--) {
+      jumlah += r[a]; logIdeal += Math.log(Math.sqrt(luas / r[a]));
+      const n = b - a, sela = celah(n) * (n - 1), ideal = Math.exp(logIdeal / n);
+      let tinggi = (W - sela) / jumlah, lebar = 1, biaya;
+      if (tinggi > ideal * 1.12) {            /* baris belum penuh: ukuran dijaga lalu ditengahkan */
+        tinggi = ideal; lebar = (ideal * jumlah + sela) / W; biaya = .03 + .2 * (1 - lebar) + (b < N ? .1 : 0);
+      } else biaya = Math.log(tinggi / ideal) ** 2;
+      if (n > 1 && tinggi * Math.min(...r.slice(a, b)) < (kecil ? 110 : 150)) biaya += .5;
+      if (nilai[a] + biaya < nilai[b]) { nilai[b] = nilai[a] + biaya; dari[b] = a; lebarBaris[b] = { lebar, sela: celah(n) }; }
+    }
+  }
+  const baris = [];
+  for (let b = N; b > 0; b = dari[b]) baris.unshift({ isi: isi.slice(dari[b], b), ...lebarBaris[b] });
+  return baris;
+}
+/* Ukuran tulisan pada kartu yang belum memiliki foto (dalam % lebar kartu) */
+function ukuranKata(teks, r) {
+  const kata = teks.split(/\s+/);
+  for (let k = 16; k > 5; k--) {
+    const maks = 88 / (k * .6);
+    if (Math.max(...kata.map(w => w.length)) > maks) continue;
+    let baris = 1, isi = 0;
+    for (const w of kata) { if (isi && isi + 1 + w.length > maks) { baris++; isi = w.length; } else isi += (isi ? 1 : 0) + w.length; }
+    if (baris * k * 1.14 <= 76 / r) return k;
+  }
+  return 5;
+}
+
+
+/* =========================================================
+   6. MENAMPILKAN KATEGORI DAN KARTU
+   ========================================================= */
+const wadah = $('#kategori');
+const cariKategori = id => data.kategori.find(k => k.id === id);
+
+function kartu(kat, it, urut) {
+  const r = nilaiRasio(it), judul = it.judul || 'Foto';
+  const isiKartu = it.foto || it.media
+    ? el('button', { class: 'isi-kartu', type: 'button', 'aria-label': 'Lihat ' + judul, onclick: () => bukaPenampil(kat, it) },
+        gambar(it, it.judul || it.desk || 'Karya ' + kat.nama))
+    : el('button', { class: 'isi-kartu', type: 'button', onclick: () => dialogKonten(kat.id, it) },
+        el('span', { class: 'kata', teks: judul, style: `font-size:${ukuranKata(judul, r)}cqi` }),
+        el('span', { class: 'petunjuk' }, ikon('gambar'), 'Klik untuk mengisi foto'));
+
+  const desk = el('p', { teks: it.desk || '', contenteditable: 'plaintext-only', role: 'textbox', 'aria-label': 'Deskripsi ' + judul, spellcheck: 'false', title: 'Klik untuk mengubah deskripsi' });
+  desk.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); desk.blur(); }
+    if (e.key === 'Escape') { desk.textContent = it.desk || ''; desk.blur(); }
+  });
+  desk.addEventListener('blur', () => {
+    const baru = desk.textContent.trim().slice(0, 240);
+    desk.textContent = baru;
+    if (baru !== (it.desk || '')) { it.desk = baru; simpan(); kabar('Deskripsi tersimpan.'); }
+  });
+  return el('article', { class: 'kartu rv', id: 'isi-' + it.id, 'data-kunci': it.id, style: `flex:${(r * 100).toFixed(2)} 1 0;--d:${(urut * .13).toFixed(2)}s` },
+    el('div', { class: 'bingkai', style: `aspect-ratio:${r}` }, isiKartu,
+      el('div', { class: 'alat-kartu' },
+        el('button', { type: 'button', 'aria-label': 'Ubah ' + judul, title: 'Ubah', onclick: () => dialogKonten(kat.id, it) }, ikon('ubah')),
+        el('button', { type: 'button', 'aria-label': 'Hapus ' + judul, title: 'Hapus', onclick: () => hapusKonten(kat, it) }, ikon('hapus')))),
+    el('div', { class: 'keterangan' }, (it.foto || it.media) && it.judul ? el('b', { teks: it.judul }) : null, desk));
+}
+
+function bagianKategori(kat, W) {
+  const kosong = el('button', { class: 'kosong-kategori rv', type: 'button', 'data-kunci': 'kosong-' + kat.id, onclick: () => dialogKonten(kat.id) }, ikon('gambar'), 'Tambahkan konten pertama untuk ' + kat.nama);
+  return el('section', { class: 'kategori', id: 'kat-' + kat.id, 'aria-label': kat.nama },
+    el('div', { class: 'kategori-atas rv pudar', 'data-kunci': 'judul-' + kat.id },
+      el('h3', { teks: kat.nama }),
+      el('div', { class: 'alat' },
+        el('button', { type: 'button', onclick: () => dialogKonten(kat.id) }, ikon('tambah'), 'Konten'),
+        el('button', { type: 'button', 'aria-label': 'Ubah nama kategori ' + kat.nama, onclick: () => dialogKategori(kat) }, ikon('ubah'), 'Ubah nama'),
+        el('button', { type: 'button', 'aria-label': 'Hapus kategori ' + kat.nama, onclick: () => hapusKategori(kat) }, ikon('hapus'), 'Hapus'))),
+    kat.isi.length
+      ? el('div', { class: 'galeri' }, ...susun(kat.isi, W).map(b =>
+          el('div', { class: 'baris', style: `width:${(b.lebar * 100).toFixed(2)}%;gap:${b.sela}px` }, ...b.isi.map((it, i) => kartu(kat, it, i)))))
+      : kosong);
+}
+
+let ukuranTerakhir = '';
+const golongan = W => W < 620 ? 'kecil' : W < 960 ? 'sedang' : 'besar';
+function tampilkan() {
+  const W = wadah.clientWidth, sudah = new Set($$('.rv.in[data-kunci]', wadah).map(n => n.dataset.kunci));
+  ukuranTerakhir = golongan(W);
+  $$('.rv', wadah).forEach(n => pengamat.unobserve(n));
+  wadah.replaceChildren(...data.kategori.map(k => bagianKategori(k, W)));
+  if (!data.kategori.length) wadah.append(el('div', { style: 'margin-top:48px' },
+    el('button', { class: 'kosong-kategori', type: 'button', onclick: () => dialogKategori() }, ikon('folder'), 'Buat kategori pertama')));
+  $$('.rv', wadah).forEach(n => { if (sudah.has(n.dataset.kunci)) n.classList.add('in'); pengamat.observe(n); });
+
+  /* Daftar kategori di panel "Lainnya" dan footer */
+  const tautan = k => el('li', {}, el('a', { href: '#kat-' + k.id }, el('span', { class: 'teks', teks: k.nama })));
+  const tautanKaki = k => { const li = tautan(k); li.firstChild.prepend(ikon('gambar')); return li; };
+  $('#menu-kategori').replaceChildren(...data.kategori.map(tautan));
+  const lebih = data.kategori.length > 6;
+  $('#kaki-kategori').replaceChildren(...data.kategori.slice(0, lebih ? 5 : 6).map(tautanKaki),
+    ...(lebih ? [el('li', {}, el('a', { href: '#portofolio' }, ikon('kisi'), 'Lihat semua'))] : []));
+}
+function menuju(id, sorot) {
+  const n = document.getElementById(id);
+  if (!n) return;
+  n.scrollIntoView({ behavior: tenang.matches ? 'auto' : 'smooth', block: sorot ? 'center' : 'start' });
+  if (sorot) { n.classList.remove('sorot'); void n.offsetWidth; n.classList.add('sorot'); setTimeout(() => n.classList.remove('sorot'), 2400); }
+}
+function hapusKonten(kat, it) {
+  const i = kat.isi.indexOf(it);
+  kat.isi.splice(i, 1); tampilkan(); simpan();
+  kabar(`"${it.judul || 'Foto'}" dihapus.`, 'Urungkan', () => { kat.isi.splice(i, 0, it); tampilkan(); simpan(); menuju('isi-' + it.id, true); });
+}
+function hapusKategori(kat) {
+  const i = data.kategori.indexOf(kat);
+  data.kategori.splice(i, 1); tampilkan(); simpan();
+  kabar(`Kategori ${kat.nama} dihapus.`, 'Urungkan', () => { data.kategori.splice(i, 0, kat); tampilkan(); simpan(); menuju('kat-' + kat.id); });
+}
+
+
+/* =========================================================
+   7. ANIMASI SAAT DIGULIR: hilang ketika keluar layar, muncul lagi saat masuk
+   ========================================================= */
+const pengamat = new IntersectionObserver(daftar => {
+  for (const e of daftar) {
+    if (e.isIntersecting && e.intersectionRatio >= .12) { e.target.classList.add('in'); hitungNaik(e.target); }
+    else if (!e.isIntersecting) e.target.classList.remove('in');
+  }
+}, { threshold: [0, .12] });
+function hitungNaik(li) {
+  const s = $('[data-hitung]', li);
+  if (!s || s.dataset.selesai || tenang.matches) return;
+  s.dataset.selesai = 1;
+  const akhir = +s.dataset.hitung, mulai = performance.now() + 450;
+  (function langkah(t) {
+    const p = batasi((t - mulai) / 1100, 0, 1);
+    s.textContent = Math.round(akhir * (1 - (1 - p) ** 3)) + '+';
+    if (p < 1) requestAnimationFrame(langkah);
+  })(performance.now());
+}
+
+
+/* =========================================================
+   8. PANEL "Lainnya" dan "Tambah"
+   ========================================================= */
+function siapkanPanel(tombol, panel) {
+  const atur = (buka, fokus) => {
+    panel.classList.toggle('terbuka', buka); panel.inert = !buka;
+    tombol.setAttribute('aria-expanded', buka);
+    if (fokus) (buka ? $('button,a', $('.panel-menu', panel)) : tombol).focus({ preventScroll: true });
+  };
+  tombol.addEventListener('click', e => atur(!panel.classList.contains('terbuka'), e.detail === 0));
+  document.addEventListener('pointerdown', e => { if (panel.classList.contains('terbuka') && !panel.contains(e.target) && !tombol.contains(e.target)) atur(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('terbuka')) atur(false, true); });
+  panel.addEventListener('click', e => { if (e.target.closest('a')) atur(false); if (e.target.closest('[data-tutup-panel]')) atur(false, true); });
+  return atur;
+}
+const aturLainnya = siapkanPanel($('#tombol-menu'), $('#panel-lainnya'));
+const aturTambah = siapkanPanel($('#tombol-tambah'), $('#panel-tambah'));
+$('#buka-kategori').onclick = () => { aturTambah(false); dialogKategori(); };
+$('#buka-konten').onclick = () => { aturTambah(false); data.kategori.length ? dialogKonten() : dialogKategori(); };
+
+
+/* =========================================================
+   9. DIALOG KATEGORI
+   ========================================================= */
+$$('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-tutup]')) d.close(); });
+});
+let kategoriDiubah = null;
+function dialogKategori(kat = null) {
+  kategoriDiubah = kat;
+  $('#dkat-judul').textContent = kat ? 'Ubah nama kategori' : 'Kategori baru';
+  $('#dkat-simpan').textContent = kat ? 'Simpan nama' : 'Tambah kategori';
+  $('#dkat-nama').value = kat ? kat.nama : '';
+  $('#dkat-salah').hidden = true;
+  $('#dlg-kategori').showModal();
+  $('#dkat-nama').select();
+}
+$('#dkat-nama').oninput = () => { $('#dkat-salah').hidden = true; };
+$('#dlg-kategori form').addEventListener('submit', e => {
+  e.preventDefault();
+  const nama = $('#dkat-nama').value.trim().replace(/\s+/g, ' '), salah = $('#dkat-salah');
+  const kembar = data.kategori.some(k => k !== kategoriDiubah && k.nama.toLowerCase() === nama.toLowerCase());
+  if (!nama || kembar) {
+    salah.textContent = nama ? `Kategori ${nama} sudah ada. Pakai nama lain.` : 'Isi nama kategori dulu.';
+    salah.hidden = false; $('#dkat-nama').focus(); return;
+  }
+  $('#dlg-kategori').close();
+  if (kategoriDiubah) { kategoriDiubah.nama = nama; tampilkan(); simpan(); kabar('Nama kategori tersimpan.'); return; }
+  const kat = { id: idBaru(), nama, isi: [] };
+  data.kategori.push(kat); tampilkan(); simpan(); menuju('kat-' + kat.id);
+  kabar(`Kategori ${nama} ditambahkan.`, 'Isi konten', () => dialogKonten(kat.id));
+});
+
+/* =========================================================
+   10. DIALOG KONTEN
+   ========================================================= */
+let kontenDiubah = null, asalKategori = null, fotoSementara = null;
+$('#dk-rasio').append(...RASIO.map(([nama, r]) => {
+  const v = r || 1.2, l = v >= 1 ? 38 : 32 * v;
+  const kotak = el('i', { style: `width:${Math.min(38, v >= 1 ? 32 * v : l).toFixed(1)}px;aspect-ratio:${v}` + (r ? '' : ';border-style:dashed') });
+  return el('label', {}, el('input', { type: 'radio', name: 'rasio', value: nama }), kotak, nama);
+}));
+const rasioDipilih = () => $('#dk-rasio :checked')?.value || '16:9';
+function segarkanPratinjau() {
+  const p = $('#pratinjau'), kotak = $('#pilih-foto');
+  const r = nilaiRasio({ rasio: rasioDipilih(), ...(fotoSementara || {}) });
+  const maksL = Math.max(160, kotak.clientWidth - 36), maksT = kotak.clientHeight - 36, l = Math.min(maksL, maksT * r);
+  p.style.width = l + 'px'; p.style.height = l / r + 'px';
+  const src = fotoSementara?.foto;
+  if (src) { if ($('img', p)?.src !== src) p.replaceChildren(el('img', { src, alt: 'Pratinjau foto' })); }
+  else p.replaceChildren(el('span', {}, ikon('gambar'), l < 130 ? 'Pilih foto' : 'Pilih atau seret foto ke sini'));
+  $('#dk-hapus-foto').hidden = !fotoSementara;
+  $('#dk-info').textContent = src ? `Ukuran asli ${fotoSementara.w} × ${fotoSementara.h}` : 'Pratinjau mengikuti rasio yang dipilih';
+  const asli = $('#dk-rasio [value=Asli]');
+  asli.disabled = !fotoSementara;
+  if (!fotoSementara && asli.checked) { $('#dk-rasio [value="16:9"]').checked = true; segarkanPratinjau(); }
+}
+$('#dk-rasio').addEventListener('change', segarkanPratinjau);
+function dialogKonten(idKat = data.kategori[0]?.id, it = null) {
+  kontenDiubah = it; asalKategori = idKat;
+  const f = fotoSementara = it?.foto || it?.media ? { foto: it.foto || siap[it.media], media: it.media, w: it.w, h: it.h } : null;
+  if (f && !f.foto) ambilMedia(f.media).then(s => { f.foto = s; if (fotoSementara === f) segarkanPratinjau(); }, () => {});
+  $('#dk-judul').textContent = it ? 'Ubah konten' : 'Konten isi';
+  $('#dk-simpan').textContent = it ? 'Simpan perubahan' : 'Tambah konten';
+  $('#dk-kategori').replaceChildren(...data.kategori.map(k => el('option', { value: k.id, teks: k.nama, selected: k.id === idKat })));
+  $('#dk-nama').value = it?.judul || ''; $('#dk-desk').value = it?.desk || '';
+  $('#dk-foto').value = '';
+  $(`#dk-rasio [value="${it?.rasio || '16:9'}"]`).checked = true;
+  $('#dlg-konten').showModal();
+  segarkanPratinjau();
+}
+async function pilihFoto(berkas) {
+  if (!berkas) return;
+  try { fotoSementara = await bacaFoto(berkas); segarkanPratinjau(); }
+  catch (err) { kabarDalamDialog(err.message); }
+}
+function kabarDalamDialog(teks) { $('#dk-info').textContent = teks; }
+$('#dk-foto').onchange = e => pilihFoto(e.target.files[0]);
+$('#dk-hapus-foto').onclick = () => { fotoSementara = null; $('#dk-foto').value = ''; segarkanPratinjau(); };
+for (const t of ['dragenter', 'dragover']) $('#pilih-foto').addEventListener(t, e => { e.preventDefault(); $('#pilih-foto').classList.add('seret'); });
+for (const t of ['dragleave', 'drop']) $('#pilih-foto').addEventListener(t, e => { e.preventDefault(); $('#pilih-foto').classList.remove('seret'); });
+$('#pilih-foto').addEventListener('drop', e => pilihFoto(e.dataTransfer.files[0]));
+$('#dlg-konten form').addEventListener('submit', e => {
+  e.preventDefault();
+  const tujuan = cariKategori($('#dk-kategori').value), it = kontenDiubah || { id: idBaru() }, baru = !kontenDiubah;
+  it.judul = $('#dk-nama').value.trim();
+  it.desk = $('#dk-desk').value.trim();
+  it.rasio = rasioDipilih();
+  it.foto = fotoSementara?.foto || null; it.media = fotoSementara?.media || null; it.w = fotoSementara?.w || 0; it.h = fotoSementara?.h || 0;
+  if (!fotoSementara) { it.judul ||= 'Foto'; it.desk ||= 'Deskripsi ini dapat diubah.'; }
+  if (baru) tujuan.isi.push(it);
+  else if (tujuan.id !== asalKategori) { const asal = cariKategori(asalKategori); asal.isi.splice(asal.isi.indexOf(it), 1); tujuan.isi.push(it); }
+  $('#dlg-konten').close();
+  tampilkan(); simpan(); menuju('isi-' + it.id, true);
+  kabar(baru ? `Konten ditambahkan ke ${tujuan.nama}.` : 'Perubahan tersimpan.');
+});
+/* Foto diperkecil otomatis agar halaman tetap ringan */
+function bacaFoto(berkas, maks = 1600) {
+  return new Promise((ok, gagal) => {
+    const url = URL.createObjectURL(berkas), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); gagal(new Error('Format ini belum didukung. Coba JPG, PNG, atau WebP.')); };
+    im.onload = () => {
+      const w = im.naturalWidth || 1200, h = im.naturalHeight || 1200, s = Math.min(1, maks / Math.max(w, h));
+      if (berkas.type === 'image/gif' && berkas.size < 5e6) {
+        const f = new FileReader(); f.onload = () => ok({ foto: f.result, w, h }); f.readAsDataURL(berkas); URL.revokeObjectURL(url); return;
+      }
+      const c = el('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let foto = c.toDataURL('image/webp', .82);
+      if (!foto.startsWith('data:image/webp')) foto = /png|svg|webp/.test(berkas.type) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .88);
+      ok({ foto, w, h });
+    };
+    im.src = url;
+  });
+}
+
+
+/* Foto di beranda. Selama belum diganti, halaman memakai foto.png di folder yang sama */
+const SILUET = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 528 630'%3E%3Cg fill='%239d3141' stroke='%23fff' stroke-width='10'%3E%3Cpath d='M28 640V470c0-110 90-170 236-170s236 60 236 170v170Z'/%3E%3Cellipse cx='264' cy='170' rx='104' ry='130'/%3E%3C/g%3E%3C/svg%3E";
+function pasangFoto() {
+  const f = $('#foto'), kotak = $('.potret-foto'), ini = data.foto;
+  kotak.classList.remove('belum-ada');
+  f.onerror = () => { f.onerror = null; f.src = SILUET; kotak.classList.add('belum-ada'); };
+  if (!ini) f.src = 'foto.png';
+  else if (ini.foto) f.src = ini.foto;
+  else ambilMedia(ini.media).then(s => { if (data.foto === ini) f.src = s; }, () => f.onerror());
+}
+$('#input-foto').onchange = async e => {
+  const berkas = e.target.files[0]; e.target.value = '';
+  if (!berkas) return;
+  try {
+    const lama = data.foto;
+    data.foto = { foto: (await bacaFoto(berkas, 1200)).foto }; pasangFoto(); simpan();
+    kabar('Foto beranda diganti.', 'Urungkan', () => { data.foto = lama; pasangFoto(); simpan(); });
+  } catch (err) { kabar(err.message); }
+};
+
+/* =========================================================
+   11. PENAMPIL FOTO
+   ========================================================= */
+let daftarFoto = [], posisi = 0;
+function bukaPenampil(kat, it) {
+  daftarFoto = kat.isi.filter(x => x.foto || x.media); posisi = daftarFoto.indexOf(it);
+  gantiPenampil(0); $('#penampil').showModal();
+}
+function gantiPenampil(arah) {
+  posisi = (posisi + arah + daftarFoto.length) % daftarFoto.length;
+  const it = daftarFoto[posisi];
+  const im = $('#pn-foto'), langsung = it.foto || siap[it.media];
+  im.alt = it.judul || it.desk || 'Karya';
+  if (langsung) im.src = langsung;
+  else { im.removeAttribute('src'); ambilMedia(it.media).then(s => { if (daftarFoto[posisi] === it) im.src = s; }, () => {}); }
+  $('#pn-judul').textContent = it.judul || ''; $('#pn-desk').textContent = it.desk || '';
+  $('#pn-kiri').hidden = $('#pn-kanan').hidden = daftarFoto.length < 2;
+}
+$('#pn-kiri').onclick = () => gantiPenampil(-1);
+$('#pn-kanan').onclick = () => gantiPenampil(1);
+$('#penampil').addEventListener('keydown', e => {
+  if (daftarFoto.length < 2) return;
+  if (e.key === 'ArrowLeft') gantiPenampil(-1);
+  if (e.key === 'ArrowRight') gantiPenampil(1);
+});
+
+
+/* =========================================================
+   12. LAGU. Tanpa berkas musik, browser memainkan lagu bawaan
+   ========================================================= */
+const lofi = {
+  mulai() {
+    const c = this.c = new (window.AudioContext || window.webkitAudioContext)();
+    this.induk = c.createGain(); this.induk.gain.value = 0;
+    const saring = c.createBiquadFilter(); saring.type = 'lowpass'; saring.frequency.value = 3400;
+    const gema = c.createDelay(1), balik = c.createGain(), basah = c.createGain();
+    gema.delayTime.value = .375; balik.gain.value = .32; basah.gain.value = .24;
+    this.induk.connect(saring); saring.connect(c.destination);
+    saring.connect(gema); gema.connect(balik); balik.connect(gema); gema.connect(basah); basah.connect(c.destination);
+    this.induk.gain.linearRampToValueAtTime(1, c.currentTime + 1.2);
+    const n = c.sampleRate, d = (this.desis = c.createBuffer(1, n, n)).getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    this.langkah = 0; this.waktu = c.currentTime + .12;
+    this.jadwal(); this.timer = setInterval(() => this.jadwal(), 200);
+    return c.resume();
+  },
+  nada(f, t, lama, keras, bentuk, serang = .01) {
+    const o = this.c.createOscillator(), g = this.c.createGain();
+    o.type = bentuk; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(keras, t + serang); g.gain.exponentialRampToValueAtTime(.0008, t + lama);
+    o.connect(g); g.connect(this.induk); o.start(t); o.stop(t + lama + .05);
+    return o;
+  },
+  ketuk(t, lama, keras, frek, jenis) {
+    const s = this.c.createBufferSource(), f = this.c.createBiquadFilter(), g = this.c.createGain();
+    s.buffer = this.desis; f.type = jenis; f.frequency.value = frek;
+    g.gain.setValueAtTime(keras, t); g.gain.exponentialRampToValueAtTime(.0008, t + lama);
+    s.connect(f); f.connect(g); g.connect(this.induk); s.start(t, Math.random() * .5, lama + .05);
+  },
+  jadwal() {
+    const hz = m => 440 * 2 ** ((m - 69) / 12), seperdelapan = 60 / 74 / 2;
+    const akor = [[41, 57, 60, 64, 67], [40, 55, 59, 62, 66], [38, 53, 57, 60, 64], [36, 52, 55, 59, 62]];
+    const melodi = [76,0,0,72,74,0,72,0, 71,0,0,67,69,0,0,0, 72,0,69,0,72,74,0,76, 74,0,0,71,0,67,0,0,
+                    79,0,76,0,74,0,72,0, 74,0,0,71,0,0,67,0, 69,0,72,0,76,0,74,72, 71,0,0,0,67,0,0,0];
+    while (this.waktu < this.c.currentTime + 1.6) {
+      const i = this.langkah % 8, a = akor[Math.floor(this.langkah / 8) % 4], t = this.waktu + (i % 2 ? .055 : 0);
+      if (i === 0) a.slice(1).forEach((m, k) => { this.nada(hz(m), t + k * .018, 3.1, .085, 'triangle', .02); this.nada(hz(m + 12), t + k * .018, 1.4, .014, 'sine'); });
+      if (i === 5) a.slice(2).forEach(m => this.nada(hz(m), t, 1.1, .045, 'triangle'));
+      if (i === 0 || i === 3) this.nada(hz(a[0]), t, 1.1, .24, 'sine', .015);
+      if (i === 0 || i === 4 || i === 5) this.nada(110, t, .24, i === 5 ? .2 : .42, 'sine', .004).frequency.exponentialRampToValueAtTime(42, t + .12);
+      if (i === 2 || i === 6) this.ketuk(t, .17, .13, 1700, 'bandpass');
+      this.ketuk(t, .05, i % 2 ? .022 : .038, 7000, 'highpass');
+      const m = melodi[this.langkah % melodi.length];
+      if (m) this.nada(hz(m), t + .01, 1.2, .075, 'sine', .012);
+      this.waktu += seperdelapan; this.langkah++;
+    }
+  },
+  henti() {
+    clearInterval(this.timer);
+    const c = this.c, g = this.induk.gain;
+    g.cancelScheduledValues(c.currentTime); g.setValueAtTime(g.value, c.currentTime); g.linearRampToValueAtTime(0, c.currentTime + .35);
+    setTimeout(() => c.close(), 900);
+  }
+};
+const pemutar = new Audio(); pemutar.loop = true;
+let sedangPutar = false, sumberAktif = null, giliran = 0;
+function tandaiLagu(aktif) {
+  sedangPutar = aktif;
+  $('#teks-lagu').textContent = aktif ? 'Lagu berhenti' : 'Putar lagu';
+  $('#ikon-lagu').setAttribute('href', aktif ? '#i-berhenti' : '#i-putar');
+  akar.classList.toggle('sedang-putar', aktif);
+}
+function hentikanLagu() {
+  giliran++;
+  if (sumberAktif === 'berkas') pemutar.pause(); else if (sumberAktif) lofi.henti();
+  sumberAktif = null; tandaiLagu(false);
+}
+async function putarLagu() {
+  const ini = ++giliran;
+  try {
+    if (data.lagu) {
+      $('#teks-lagu').textContent = 'Memuat lagu ...';
+      const src = data.lagu.src || await ambilMedia(data.lagu.media);
+      if (ini !== giliran) return;
+      if (pemutar.src !== src) pemutar.src = src;
+      sumberAktif = 'berkas'; tandaiLagu(true); await pemutar.play();
+    } else { sumberAktif = 'bawaan'; tandaiLagu(true); await lofi.mulai(); }
+  } catch (e) {
+    if (ini !== giliran) return;
+    hentikanLagu();
+    kabar(e.name === 'NotAllowedError' ? 'Lagu sudah siap. Klik "Putar lagu" sekali lagi.' : 'Lagu tidak bisa diputar. Coba lagi nanti.');
+  }
+}
+$('#tombol-lagu').onclick = () => sedangPutar ? hentikanLagu() : putarLagu();
+const segarkanLagu = () => { $('#lagu-bawaan').hidden = !data.lagu; };
+$('#ganti-lagu').onclick = () => $('#input-lagu').click();
+$('#lagu-bawaan').onclick = () => { if (sedangPutar) hentikanLagu(); data.lagu = null; segarkanLagu(); simpan(); kabar('Kembali memakai lagu bawaan.'); };
+$('#input-lagu').onchange = e => {
+  const berkas = e.target.files[0]; e.target.value = '';
+  if (!berkas) return;
+  if (berkas.size > 10e6) return kabar('Ukuran lagu maksimal 10 MB.');
+  const f = new FileReader();
+  f.onload = () => { if (sedangPutar) hentikanLagu(); data.lagu = { nama: berkas.name, src: f.result }; segarkanLagu(); simpan(); putarLagu(); kabar(`Memutar ${berkas.name}.`); };
+  f.readAsDataURL(berkas);
+};
+
+/* =========================================================
+   13. PENCARIAN
+   ========================================================= */
+const kotakCari = $('#cari'), hasilCari = $('#cari-hasil');
+let hasil = [], aktif = 0;
+const polos = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function tutupCari() { hasilCari.hidden = true; kotakCari.setAttribute('aria-expanded', 'false'); kotakCari.removeAttribute('aria-activedescendant'); }
+function pilihHasil(i) {
+  aktif = i;
+  $$('[role=option]', hasilCari).forEach((n, k) => { n.setAttribute('aria-selected', k === i); if (k === i) { n.scrollIntoView({ block: 'nearest' }); kotakCari.setAttribute('aria-activedescendant', n.id); } });
+}
+function bukaHasil(h) {
+  tutupCari(); kotakCari.value = ''; kotakCari.blur();
+  if (h.url) location.href = h.url; else menuju(h.id, h.sorot);
+}
+function jalankanCari() {
+  const q = polos(kotakCari.value.trim());
+  if (!q) return tutupCari();
+  const semua = [
+    { nama: 'Beranda', ket: 'Halaman', ikon: 'rumah', id: 'beranda' },
+    { nama: 'Portofolio', ket: 'Halaman', ikon: 'kisi', id: 'portofolio' },
+    { nama: 'Ulasan', ket: 'Halaman', ikon: 'bintang', url: 'ulasan.html' },
+    ...data.kategori.map(k => ({ nama: k.nama, ket: `Kategori, ${k.isi.length} konten`, ikon: 'kisi', id: 'kat-' + k.id })),
+    ...data.kategori.flatMap(k => k.isi.map(it => ({ nama: it.judul || 'Foto', ket: k.nama, isi: it.desk, karya: it, ikon: 'gambar', id: 'isi-' + it.id, sorot: true })))
+  ];
+  hasil = semua.filter(h => polos(`${h.nama} ${h.ket} ${h.isi || ''}`).includes(q))
+    .sort((a, b) => polos(b.nama).startsWith(q) - polos(a.nama).startsWith(q)).slice(0, 8);
+  hasilCari.replaceChildren(...(hasil.length
+    ? hasil.map((h, i) => el('li', { role: 'option', id: 'hasil-' + i, onpointerdown: e => { e.preventDefault(); bukaHasil(h); }, onpointermove: () => aktif !== i && pilihHasil(i) },
+        el('span', { class: 'mini' }, h.karya?.foto || h.karya?.media ? gambar(h.karya, '') : ikon(h.ikon)),
+        el('span', {}, el('b', { teks: h.nama }), el('small', { teks: h.ket }))))
+    : [el('li', { class: 'kosong', teks: `Tidak ada hasil untuk "${kotakCari.value.trim()}".` })]));
+  hasilCari.hidden = false; kotakCari.setAttribute('aria-expanded', 'true');
+  if (hasil.length) pilihHasil(0);
+}
+kotakCari.addEventListener('input', jalankanCari);
+kotakCari.addEventListener('focus', jalankanCari);
+kotakCari.addEventListener('blur', tutupCari);
+kotakCari.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { tutupCari(); return; }
+  if (hasilCari.hidden || !hasil.length) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); pilihHasil((aktif + 1) % hasil.length); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); pilihHasil((aktif - 1 + hasil.length) % hasil.length); }
+  if (e.key === 'Enter') { e.preventDefault(); bukaHasil(hasil[aktif]); }
+});
+$('#kaki-cari').onclick = () => kotakCari.focus({ preventScroll: true });
+
+
+/* =========================================================
+   14. LOGIN ADMIN
+   ========================================================= */
+let fb, auth, dimulai = false;
+function gerbang(teks, tombol = '') {
+  $('#gerbang-teks').textContent = teks;
+  $('#gerbang-masuk').hidden = tombol !== 'masuk';
+  $('#gerbang-keluar').hidden = tombol !== 'keluar';
+}
+function artiError(kode = '') {
+  if (/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(kode)) return 'Login dibatalkan. Klik tombol untuk mencoba lagi.';
+  if (/popup-blocked/.test(kode)) return 'Browser memblokir popup. Izinkan popup untuk situs ini, lalu coba lagi.';
+  if (/unauthorized-domain/.test(kode)) return `Domain ${location.hostname} belum diizinkan. Tambahkan di Firebase: Authentication > Settings > Authorized domains.`;
+  if (/network-request-failed/.test(kode)) return 'Koneksi internet bermasalah. Coba lagi.';
+  return `Login gagal (${kode || 'tidak diketahui'}). Coba lagi.`;
+}
+async function periksa(user) {
+  if (!user) return dimulai ? location.reload() : gerbang('Masuk dengan akun Google admin untuk mengelola website.', 'masuk');
+  if (dimulai) return;
+  gerbang('Memeriksa akun ...');
+  try {
+    await baca('admin/cek');            /* hanya bisa dibaca oleh email yang terdaftar di Rules */
+    await mulai(user);
+  } catch (e) {
+    gerbang(e.code === 'permission-denied' ? `Akun ${user.email} belum terdaftar sebagai admin. Cocokkan dengan email di Rules Firestore, atau ganti akun.`
+      : e.code === 'not-found' ? 'Database Firestore belum dibuat di Firebase Console.'
+      : 'Database belum bisa dihubungi. Cek koneksi internet, lalu muat ulang halaman.', 'keluar');
+  }
+}
+$('#gerbang-masuk').onclick = async e => {
+  const b = e.currentTarget; b.disabled = true;
+  try {
+    const penyedia = new fb.GoogleAuthProvider();
+    penyedia.setCustomParameters({ prompt: 'select_account' });
+    await fb.signInWithPopup(auth, penyedia);
+  } catch (err) { gerbang(artiError(err.code), 'masuk'); }
+  finally { b.disabled = false; }
+};
+$('#gerbang-keluar').onclick = () => fb.signOut(auth);
+$('#akun-keluar').onclick = () => {
+  if (perluSimpan || sedangSimpan) return kabar('Tunggu sampai perubahan tersimpan, lalu keluar.');
+  fb.signOut(auth);
+};
+
+/* =========================================================
+   15. MULAI
+   ========================================================= */
+function saatGulir() {
+  $('#kepala').classList.toggle('tergulir', scrollY > 24);
+  const di = $('#portofolio').getBoundingClientRect().top < innerHeight * .55 ? 'portofolio' : 'beranda';
+  $$('.nav [data-nav]').forEach(a => a.dataset.nav === di ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}
+addEventListener('scroll', saatGulir, { passive: true });
+$('#tahun').textContent = new Date().getFullYear();
+async function mulai(user) {
+  const awan = await baca('situs/utama');
+  let lama = null;
+  if (awan) {
+    data = { foto: awan.foto ? { media: awan.foto } : null, lagu: awan.lagu, kategori: awan.kategori };
+    diubahAwan = awan.diubah;
+    refDipakai().forEach(r => dikenal.add(r)); catat();
+    tandai('Tersimpan di website publik');
+  } else {
+    lama = await dataLama();
+    data = lama?.kategori ? { foto: lama.foto ? { foto: lama.foto } : null, lagu: lama.lagu, kategori: lama.kategori } : structuredClone(BAWAAN);
+  }
+  dimulai = true;
+  const nama = user.displayName || user.email, foto = $('#akun-foto');
+  $('#akun-nama').textContent = nama; $('#akun-email').textContent = user.email;
+  foto.textContent = nama[0].toUpperCase();
+  if (user.photoURL) {
+    const im = el('img', { alt: '', referrerpolicy: 'no-referrer' });
+    im.onload = () => foto.replaceChildren(im); im.src = user.photoURL;
+  }
+  akar.classList.add('kelola');
+  pasangFoto(); segarkanLagu(); tampilkan(); saatGulir();
+  $$('.rv').forEach(n => { if (!wadah.contains(n)) pengamat.observe(n); });
+  new ResizeObserver(() => { if (golongan(wadah.clientWidth) !== ukuranTerakhir) tampilkan(); }).observe(wadah);
+  if (!awan) {
+    await simpan();
+    if (!perluSimpan) kabar(lama?.kategori ? 'Karya dari browser ini sudah dikirim ke website publik.' : 'Website publik sudah terisi contoh. Klik kartu untuk menggantinya.');
+  }
+}
+if (!location.protocol.startsWith('http')) gerbang('Halaman admin tidak bisa dibuka dengan klik dua kali. Buka lewat Live Server atau hosting.');
+else (async () => {
+  fb = await import(SDK + 'firebase-auth.js');
+  auth = fb.getAuth(await app);
+  auth.languageCode = 'id';
+  fb.onAuthStateChanged(auth, periksa);
+})().catch(() => gerbang('Firebase gagal dimuat. Cek koneksi internet, lalu muat ulang halaman.'));
+</script>
+</body>
+</html>
